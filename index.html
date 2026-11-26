@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="VeriSite — find flats, PGs and rooms around you in Jaipur. Filter by budget, sort by distance, contact owners directly.">
+<meta name="theme-color" content="#0d9488">
+<title>VeriSite — Find Rooms & Flats Around You</title>
+
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='15' fill='%230d9488'/%3E%3Cpath d='M12 31 L32 14 L52 31 V51 H39 V38 H25 V51 H12 Z' fill='%23ffffff'/%3E%3C/svg%3E">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  --bg:#f2f8f7; --surface:#ffffff; --surface-2:#e9f3f1;
+  --text:#081c1b; --muted:#5c7876; --border:#d6e6e3;
+  --accent:#0d9488; --accent-2:#14b8a6; --accent-soft:#dcf5f1;
+  --accent-glow:rgba(13,148,136,.30); --highlight:#f59e0b;
+  --shadow-sm:0 1px 2px rgba(8,28,27,.06);
+  --shadow:0 2px 4px rgba(8,28,27,.04), 0 20px 44px -26px rgba(8,28,27,.45);
+  --shadow-lg:0 34px 80px -34px rgba(8,28,27,.55);
+  --radius:26px; --radius-sm:16px;
+  --ease:cubic-bezier(.22,.9,.24,1); --maxw:1520px;
+}
+[data-theme="dark"]{
+  --bg:#06100f; --surface:#0d1d1c; --surface-2:#142a28;
+  --text:#e8f6f4; --muted:#8baaa7; --border:#1d3735;
+  --accent:#2dd4bf; --accent-2:#5eead4; --accent-soft:#0f302d;
+  --accent-glow:rgba(45,212,191,.28); --highlight:#fbbf24;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.65);
+  --shadow:0 2px 4px rgba(0,0,0,.5), 0 20px 44px -26px rgba(0,0,0,.95);
+  --shadow-lg:0 34px 80px -34px rgba(0,0,0,1);
+}
+
+html{scroll-behavior:smooth;font-size:17px}
+body{
+  margin:0; font-family:'Plus Jakarta Sans',system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  font-size:1.02rem; line-height:1.65;
+  background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  transition:background-color .5s var(--ease), color .5s var(--ease);
+  overflow-x:hidden;
+}
+h1,h2,h3{line-height:1.12;margin:0 0 12px;letter-spacing:-.025em}
+h1{font-size:clamp(2.4rem,4.6vw,3.8rem);font-weight:800}
+h2{font-size:clamp(1.6rem,2.6vw,2.1rem);font-weight:800}
+h3{font-size:1.18rem;font-weight:700}
+a{color:inherit;text-decoration:none}
+p{margin:0 0 12px}
+[hidden]{display:none!important}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 36px}
+@media(max-width:720px){.wrap{padding:0 20px}}
+main{padding-bottom:90px}
+
+.muted{color:var(--muted)}
+.small{font-size:.92rem}
+.tiny{font-size:.82rem}
+:focus{outline:none}
+*:focus-visible{outline:2.5px solid var(--accent);outline-offset:3px;border-radius:6px}
+
+/* Scroll progress + cursor trail */
+#scrollProgress{
+  position:fixed;top:0;left:0;height:3px;width:0%;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--highlight));
+  z-index:10050;border-radius:0 3px 3px 0;transition:width .1s linear;
+  box-shadow:0 0 12px var(--accent-glow);
+}
+#trail{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+
+/* Header */
+.topbar{
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb, var(--bg) 84%, transparent);
+  backdrop-filter:blur(16px) saturate(1.3);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);
+  border-bottom:1px solid var(--border);
+  transition:background-color .5s var(--ease), border-color .5s var(--ease);
+}
+.topbar-inner{display:flex;align-items:center;gap:20px;min-height:80px;flex-wrap:wrap;padding:12px 0}
+.brand{font-weight:800;font-size:1.5rem;letter-spacing:-.035em;display:inline-flex;align-items:center;gap:12px;transition:transform .35s var(--ease)}
+.brand:hover{transform:translateY(-1px)}
+.brand-mark{
+  width:44px;height:44px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:grid;place-items:center;font-size:1.25rem;
+  box-shadow:0 10px 24px -10px var(--accent-glow);
+  transition:transform .45s var(--ease), box-shadow .45s var(--ease);
+}
+.brand:hover .brand-mark{transform:rotate(-8deg) scale(1.07)}
+.brand span{color:var(--accent)}
+.nav{display:flex;gap:10px;margin-left:auto;align-items:center}
+.icon-btn{
+  border:1px solid var(--border);background:var(--surface);color:var(--text);
+  width:46px;height:46px;border-radius:14px;font-size:1.15rem;cursor:pointer;
+  display:grid;place-items:center;
+  transition:background-color .3s var(--ease), transform .45s var(--ease), border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.icon-btn:hover{background:var(--surface-2);border-color:var(--accent);transform:rotate(18deg) scale(1.06)}
+.icon-btn:active{transform:rotate(0) scale(.94)}
+
+/* Buttons */
+.btn{
+  position:relative;overflow:hidden;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  border:1px solid transparent;border-radius:var(--radius-sm);
+  padding:14px 24px;font-weight:700;font-size:.95rem;cursor:pointer;white-space:nowrap;
+  transition:transform .3s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease), color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.btn::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;
+  background:radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.35), transparent 60%);
+  opacity:0;transition:opacity .4s var(--ease);pointer-events:none;
+}
+.btn:hover::after{opacity:1}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;box-shadow:0 12px 30px -14px var(--accent-glow)}
+.btn-ghost{background:var(--surface);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.btn-lg{padding:16px 30px;font-size:1.02rem}
+.btn[disabled]{opacity:.5;cursor:not-allowed;pointer-events:none;transform:none!important}
+
+/* Hero */
+.hero{position:relative;padding:84px 0 60px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center;position:relative;z-index:1}
+@media(max-width:980px){.hero-grid{grid-template-columns:1fr;gap:40px}}
+.hero-copy p{color:var(--muted);font-size:1.14rem;max-width:580px;margin-bottom:24px}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--accent-soft);color:var(--accent);
+  font-size:.82rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  padding:9px 18px;border-radius:999px;margin-bottom:20px;
+}
+.hero-eyebrow::before{
+  content:'';width:8px;height:8px;border-radius:50%;background:var(--accent);
+  animation:pulse 2s var(--ease) infinite;
+}
+@keyframes pulse{
+  0%,100%{transform:scale(1);opacity:1;box-shadow:0 0 0 0 var(--accent-glow)}
+  50%{transform:scale(1.15);opacity:.85;box-shadow:0 0 0 7px transparent}
+}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:6px}
+.hero-visual{
+  position:relative;border-radius:32px;overflow:hidden;
+  box-shadow:var(--shadow-lg);aspect-ratio:4/3.2;
+  transform:perspective(1200px) rotateY(-3deg);
+  transition:transform .8s var(--ease), box-shadow .8s var(--ease);
+}
+.hero-visual:hover{transform:perspective(1200px) rotateY(0deg) translateY(-5px)}
+.hero-visual img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1.2s var(--ease)}
+.hero-visual:hover img{transform:scale(1.06)}
+.hero-chip{
+  position:absolute;left:22px;bottom:22px;
+  background:rgba(255,255,255,.96);color:#081c1b;
+  padding:13px 20px;border-radius:18px;font-size:.9rem;font-weight:700;
+  display:flex;align-items:center;gap:10px;
+  backdrop-filter:blur(10px);
+  box-shadow:0 16px 40px -14px rgba(0,0,0,.4);
+  animation:floaty 4.5s ease-in-out infinite;
+}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.45;pointer-events:none;z-index:0}
+.blob-1{width:520px;height:520px;background:var(--accent-2);top:-200px;left:-180px;animation:drift 20s ease-in-out infinite}
+.blob-2{width:460px;height:460px;background:var(--highlight);top:40px;right:-200px;opacity:.18;animation:drift 24s ease-in-out infinite reverse}
+@keyframes drift{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(46px,34px) scale(1.12)}}
+
+/* Filters + cards */
+.card-panel{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);padding:28px;box-shadow:var(--shadow);
+  transition:background-color .5s var(--ease), border-color .5s var(--ease), box-shadow .45s var(--ease);
+}
+.filters{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:28px}
+.filters > *{flex:1 1 200px;min-width:0}
+.filters .btn{flex:0 0 auto}
+
+input,select,textarea,button{font:inherit;color:inherit}
+input,select{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:14px 18px;width:100%;outline:none;
+  transition:border-color .3s var(--ease), box-shadow .3s var(--ease), background-color .5s var(--ease), color .5s var(--ease);
+}
+input:hover,select:hover{border-color:color-mix(in srgb, var(--accent) 45%, var(--border))}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px var(--accent-soft)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(350px,1fr));gap:30px}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;
+  box-shadow:var(--shadow);cursor:pointer;
+  animation:cardIn .6s var(--ease) backwards;
+  transition:transform .45s var(--ease), box-shadow .45s var(--ease), border-color .45s var(--ease), background-color .5s var(--ease);
+}
+.card:hover{
+  transform:translateY(-8px);box-shadow:var(--shadow-lg);
+  border-color:color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+.media{position:relative;overflow:hidden;aspect-ratio:16/10;background:linear-gradient(135deg,var(--accent-soft),var(--surface-2))}
+.media img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .9s var(--ease), filter .9s var(--ease)}
+.card:hover .media img{transform:scale(1.09);filter:saturate(1.1)}
+
+.card-body{padding:26px;display:flex;flex-direction:column;gap:10px;flex:1}
+.row-between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.badge{
+  background:var(--accent-soft);color:var(--accent);
+  font-size:.74rem;font-weight:800;padding:6px 13px;border-radius:999px;
+  text-transform:uppercase;letter-spacing:.07em;transition:transform .3s var(--ease);
+}
+.card:hover .badge{transform:translateX(3px)}
+.price{font-weight:800;font-size:1.24rem;letter-spacing:-.025em}
+.price small{font-weight:600;color:var(--muted);font-size:.76rem}
+.card-title{font-size:1.16rem;margin:0;transition:color .3s var(--ease)}
+.card:hover .card-title{color:var(--accent)}
+.desc{
+  font-size:.95rem;color:var(--muted);margin:0;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+.card-actions{display:flex;gap:10px;margin-top:auto;padding-top:16px}
+.card-actions .btn{flex:1;padding:12px 14px;font-size:.9rem}
+
+.empty{
+  grid-column:1/-1;text-align:center;padding:80px 24px;
+  border:1.5px dashed var(--border);border-radius:var(--radius);
+  color:var(--muted);animation:cardIn .6s var(--ease) both;
+}
+
+/* Localities */
+.section{padding:74px 0}
+.section-head{text-align:center;max-width:760px;margin:0 auto 44px}
+.section-head p{color:var(--muted);font-size:1.06rem;margin:0}
+.locality-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.locality{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:18px;padding:22px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  box-shadow:var(--shadow-sm);cursor:pointer;
+  transition:transform .35s var(--ease), border-color .35s var(--ease), box-shadow .35s var(--ease), background-color .35s var(--ease);
+}
+.locality:hover{transform:translateY(-4px);border-color:var(--accent);box-shadow:var(--shadow);background:var(--accent-soft)}
+.locality b{font-size:1.02rem;display:block}
+.locality span{font-size:.83rem;color:var(--muted)}
+.locality .arrow{color:var(--accent);font-size:1.2rem;transition:transform .35s var(--ease)}
+.locality:hover .arrow{transform:translateX(4px)}
+
+/* Modal */
+.modal{
+  position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:24px;
+  background:rgba(0,0,0,.55);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);
+  opacity:0;pointer-events:none;transition:opacity .35s var(--ease);
+}
+.modal.open{opacity:1;pointer-events:auto}
+.modal-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:30px;max-width:820px;width:100%;max-height:92vh;overflow:auto;
+  box-shadow:var(--shadow-lg);position:relative;
+  transform:translateY(26px) scale(.96);transition:transform .45s var(--ease);
+}
+.modal.open .modal-card{transform:translateY(0) scale(1)}
+.modal-close{
+  position:absolute;top:18px;right:18px;width:44px;height:44px;border-radius:13px;
+  border:1px solid rgba(0,0,0,.08);background:rgba(255,255,255,.95);color:#081c1b;
+  font-size:1.15rem;cursor:pointer;display:grid;place-items:center;
+  transition:transform .3s var(--ease);z-index:3;
+}
+.modal-close:hover{transform:rotate(90deg) scale(1.05)}
+.modal-img{width:100%;aspect-ratio:16/8;object-fit:cover;display:block;background:var(--surface-2)}
+.modal-body{padding:32px}
+.modal-body .desc{-webkit-line-clamp:unset;overflow:visible}
+.modal-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.modal-actions .btn{flex:1;min-width:150px}
+
+/* Back to top, toast, reveal */
+#backToTop{
+  position:fixed;right:28px;bottom:28px;z-index:80;width:54px;height:54px;border-radius:17px;
+  border:1px solid var(--border);background:var(--surface);color:var(--accent);
+  font-size:1.2rem;cursor:pointer;display:grid;place-items:center;box-shadow:var(--shadow);
+  opacity:0;pointer-events:none;transform:translateY(14px);
+  transition:opacity .35s var(--ease), transform .35s var(--ease), background-color .3s var(--ease), border-color .3s var(--ease);
+}
+#backToTop.show{opacity:1;pointer-events:auto;transform:translateY(0)}
+#backToTop:hover{background:var(--accent-soft);border-color:var(--accent);transform:translateY(-3px)}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease), transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+.toast{
+  position:fixed;left:50%;bottom:36px;transform:translate(-50%,26px) scale(.96);
+  background:var(--text);color:var(--bg);
+  padding:15px 26px;border-radius:16px;font-size:.94rem;font-weight:700;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s var(--ease), transform .5s var(--ease);
+  z-index:10001;box-shadow:0 22px 50px -14px rgba(0,0,0,.5);
+  max-width:calc(100vw - 40px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0) scale(1)}
+.toast.err{background:#e11d48;color:#fff}
+
+/* Footer */
+footer{border-top:1px solid var(--border);padding:44px 0 34px;color:var(--muted);font-size:.9rem}
+.footer-inner{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:center}
+.footer-links{display:flex;gap:20px;flex-wrap:wrap}
+.footer-links a{transition:color .3s var(--ease)}
+.footer-links a:hover{color:var(--accent)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{
+    animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition-duration:.001ms!important;scroll-behavior:auto!important;
+  }
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="scrollProgress"></div>
+<canvas id="trail" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#"><span class="brand-mark">🏠</span>Veri<span>Site</span></a>
+    <nav class="nav">
+      <button id="themeToggle" class="icon-btn" aria-label="Toggle dark mode">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="hero-eyebrow">Live in Jaipur</span>
+        <h1>Find rooms &amp; flats around you</h1>
+        <p>Browse verified homes across Jaipur. Filter by budget, sort by distance from your exact location, and call the owner directly — no brokers, no commission.</p>
+        <div class="hero-actions">
+          <button id="heroNearBtn" class="btn btn-primary btn-lg">📍 Show homes near me</button>
+          <a href="#listings" class="btn btn-ghost btn-lg">Browse all homes</a>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img src="https://images.unsplash.com/photo-1554995207-c18c203602cb?auto=format&fit=crop&w=1400&q=80"
+             alt="Bright modern apartment living room" loading="eager"
+             onerror="this.style.display='none';this.parentElement.style.background='linear-gradient(135deg,var(--accent-soft),var(--surface-2))'">
+        <div class="hero-chip">📍 240+ homes in Jaipur</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FILTERS + LISTINGS -->
+  <section id="listings">
+    <div class="card-panel filters reveal">
+      <input id="searchInput" type="search" placeholder="Search locality or keyword…" aria-label="Search listings">
+      <select id="typeFilter" aria-label="Filter by type">
+        <option value="all">All types</option>
+        <option value="Flat">Flat</option>
+        <option value="PG">PG</option>
+        <option value="Room">Room</option>
+      </select>
+      <input id="priceFilter" type="number" min="0" placeholder="Max budget (₹)" aria-label="Maximum budget">
+      <button id="nearBtn" class="btn btn-ghost" type="button">📍 Near me</button>
+    </div>
+
+    <p id="resultCount" class="muted small" style="margin:0 0 18px;font-weight:600" aria-live="polite"></p>
+    <div id="listingsGrid" class="grid"></div>
+  </section>
+
+  <!-- LOCALITIES -->
+  <section class="section">
+    <div class="section-head reveal">
+      <h2>Popular localities in Jaipur</h2>
+      <p>Explore homes in the city's most sought-after neighbourhoods.</p>
+    </div>
+    <div class="locality-grid" id="localityGrid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <span>© <span id="year"></span> VeriSite · Jaipur — find rooms &amp; flats around you.</span>
+    <div class="footer-links">
+      <a href="mailto:verisite@gmail.com">verisite@gmail.com</a>
+      <a href="tel:9969696969">9969696969</a>
+      <a href="#">Jaipur, Rajasthan</a>
+    </div>
+  </div>
+</footer>
+
+<button id="backToTop" aria-label="Back to top">↑</button>
+
+<!-- Listing detail modal -->
+<div id="listingModal" class="modal" role="dialog" aria-modal="true" aria-label="Listing details">
+  <div class="modal-card">
+    <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+    <img class="modal-img" id="modalImg" alt="">
+    <div class="modal-body">
+      <div class="row-between" style="margin-bottom:10px">
+        <span class="badge" id="modalBadge">Flat</span>
+        <span class="price" id="modalPrice"></span>
+      </div>
+      <h2 id="modalTitle" style="font-size:1.6rem;margin-bottom:6px"></h2>
+      <p class="muted small" id="modalLocation" style="margin-bottom:16px"></p>
+      <p class="desc" id="modalDesc"></p>
+      <div class="modal-actions">
+        <a class="btn btn-primary" id="modalContact" href="#">📞 Contact owner</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* =========================================================
+   UTILS
+   ========================================================= */
+const K = { theme:'vs.theme.v2' };
+const load = (key, fallback) => {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch { return fallback; }
+};
+const save = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} };
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
+  ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const rupees = n => '₹' + Number(n || 0).toLocaleString('en-IN');
+const IMG = id => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=1200&q=80`;
+const PLACEHOLDER_IMG = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 400'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23dcf5f1'/%3E%3Cstop offset='1' stop-color='%23e9f3f1'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='800' height='400' fill='url(%23g)'/%3E%3C/svg%3E";
+
+function safeImageUrl(url) {
+  if (!url) return '';
+  const t = String(url).trim();
+  if (t.startsWith('http://') || t.startsWith('https://') || t.startsWith('data:image/')) return t;
+  return '';
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371, rad = x => x * Math.PI / 180;
+  const dLat = rad(lat2 - lat1), dLon = rad(lon2 - lon1);
+  const a = Math.sin(dLat/2)**2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLon/2)**2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+const hasCoords = o => Number.isFinite(o.lat) && Number.isFinite(o.lng);
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+let toastTimer;
+function toast(msg, type = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type === 'err' ? ' err' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.className = 'toast'; }, 3000);
+}
+
+/* =========================================================
+   LISTINGS (static seed — this site only finds, it doesn't post)
+   ========================================================= */
+const listings = [
+  { id: uid(), title:'2BHK in Malviya Nagar, Block C', type:'Flat', price:18000,
+    city:'Jaipur', area:'Malviya Nagar', lat:26.8537, lng:75.8120,
+    description:'Semi-furnished 2BHK with balcony, 24×7 water supply and covered parking. 5 minutes from Gaurav Tower and the metro corridor.',
+    contact:'+91 98765 43210', image: IMG('photo-1522708323590-d24dbb6b0267') },
+  { id: uid(), title:'Single room PG for boys — Vaishali Nagar', type:'PG', price:7500,
+    city:'Jaipur', area:'Vaishali Nagar', lat:26.9124, lng:75.7400,
+    description:'Furnished single room with attached bath, meals included, WiFi and daily housekeeping. Walking distance to Amrapali Circle.',
+    contact:'+91 98765 43211', image: IMG('photo-1502672260266-1c1ef2d93688') },
+  { id: uid(), title:'Furnished studio in C-Scheme', type:'Room', price:11000,
+    city:'Jaipur', area:'C-Scheme', lat:26.9030, lng:75.8030,
+    description:'Independent studio with kitchenette, AC and washing machine. Ideal for a working professional. Peaceful, tree-lined street.',
+    contact:'+91 98765 43212', image: IMG('photo-1560448204-e02f11c3d0e2') },
+  { id: uid(), title:'Shared flat — 1 seat in Mansarovar', type:'PG', price:6500,
+    city:'Jaipur', area:'Mansarovar', lat:26.8490, lng:75.7620,
+    description:'Sharing a 3BHK with two working professionals. Common kitchen, fridge, WiFi and inverter backup. Zero brokerage.',
+    contact:'+91 98765 43213', image: IMG('photo-1560185007-cde436f6a4d0') },
+  { id: uid(), title:'Spacious 3BHK family flat — Jagatpura', type:'Flat', price:25000,
+    city:'Jaipur', area:'Jagatpura', lat:26.8120, lng:75.8480,
+    description:'Family-friendly society with gym, park and 24×7 security. Semi-furnished, two covered parkings, close to Sitapura IT hub.',
+    contact:'+91 98765 43214', image: IMG('photo-1512917774080-9991f1c4c750') },
+  { id: uid(), title:'1RK near Tonk Road — students welcome', type:'Room', price:9000,
+    city:'Jaipur', area:'Tonk Road', lat:26.8600, lng:75.8000,
+    description:'Bright 1RK with attached bathroom and a small balcony. Water and electricity included. Close to coaching hubs and bus stop.',
+    contact:'+91 98765 43215', image: IMG('photo-1493809842364-78817add7ffb') },
+  { id: uid(), title:'Premium 2BHK in Vaishali Nagar', type:'Flat', price:22000,
+    city:'Jaipur', area:'Vaishali Nagar', lat:26.9150, lng:75.7380,
+    description:'Fully furnished 2BHK in a gated society with pool, gym and clubhouse. Two balconies with park views. Ideal for a small family.',
+    contact:'+91 98765 43216', image: IMG('photo-1502005229762-cf1b2da7c5d6') },
+  { id: uid(), title:'Girls PG with meals — C-Scheme', type:'PG', price:8500,
+    city:'Jaipur', area:'C-Scheme', lat:26.9020, lng:75.8020,
+    description:'Safe and homely PG for girls with home-cooked meals, WiFi, AC rooms and 24×7 security. Close to bus stop and market.',
+    contact:'+91 98765 43217', image: IMG('photo-1586023492125-27b2c045efd7') }
+];
+
+/* =========================================================
+   STATE + REFS
+   ========================================================= */
+const state = { q:'', type:'all', maxPrice:'', near:false, userLoc:null };
+
+const listingsGrid = document.getElementById('listingsGrid');
+const resultCount  = document.getElementById('resultCount');
+const searchInput  = document.getElementById('searchInput');
+const typeFilter   = document.getElementById('typeFilter');
+const priceFilter  = document.getElementById('priceFilter');
+const nearBtn      = document.getElementById('nearBtn');
+const heroNearBtn  = document.getElementById('heroNearBtn');
+
+const listingModal = document.getElementById('listingModal');
+const modalImg     = document.getElementById('modalImg');
+const modalBadge   = document.getElementById('modalBadge');
+const modalPrice   = document.getElementById('modalPrice');
+const modalTitle   = document.getElementById('modalTitle');
+const modalLoc     = document.getElementById('modalLocation');
+const modalDesc    = document.getElementById('modalDesc');
+const modalContact = document.getElementById('modalContact');
+const modalClose   = document.getElementById('modalClose');
+
+/* =========================================================
+   RENDER LISTINGS
+   ========================================================= */
+function renderListings() {
+  let items = listings.slice();
+  const q = state.q.trim().toLowerCase();
+
+  if (q) items = items.filter(l =>
+    `${l.title} ${l.city} ${l.area} ${l.description} ${l.type}`.toLowerCase().includes(q));
+  if (state.type !== 'all') items = items.filter(l => l.type === state.type);
+  if (state.maxPrice !== '') items = items.filter(l => Number(l.price) <= Number(state.maxPrice));
+
+  if (state.near && state.userLoc) {
+    const { lat, lng } = state.userLoc;
+    items = items
+      .map(l => ({ ...l, _dist: hasCoords(l) ? haversine(lat, lng, l.lat, l.lng) : Infinity }))
+      .sort((a, b) => a._dist - b._dist);
+  }
+
+  resultCount.textContent = items.length
+    ? `${items.length} home${items.length === 1 ? '' : 's'} found${state.near && state.userLoc ? ' · sorted by distance' : ''}`
+    : '';
+
+  listingsGrid.innerHTML = items.length
+    ? items.map((l, i) => listingCard(l, i)).join('')
+    : `<div class="empty"><h3 style="margin:0 0 8px">No homes match your filters</h3><p style="margin:0">Try clearing the filters or widening your budget.</p></div>`;
+
+  observeReveals();
+}
+
+function listingCard(l, i) {
+  const dist = Number.isFinite(l._dist) ? ` · ${l._dist.toFixed(1)} km away` : '';
+  const tel  = esc(String(l.contact || '').replace(/[^\d+]/g, ''));
+  const safeImg = safeImageUrl(l.image);
+  const img = safeImg
+    ? `<img src="${esc(safeImg)}" alt="${esc(l.title)}" loading="lazy" onerror="this.remove()">` : '';
+
+  return `<article class="card" data-open-listing="${l.id}" style="animation-delay:${Math.min(i * 55, 550)}ms">
+    <div class="media">${img}</div>
+    <div class="card-body">
+      <div class="row-between">
+        <span class="badge">${esc(l.type)}</span>
+        <span class="price">${rupees(l.price)}<small>/mo</small></span>
+      </div>
+      <h3 class="card-title">${esc(l.title)}</h3>
+      <p class="muted small" style="margin:0">📍 ${esc(l.area ? l.area + ', ' : '')}${esc(l.city)}${dist}</p>
+      <p class="desc">${esc(l.description || '')}</p>
+      <div class="card-actions">
+        <a class="btn btn-primary" href="tel:${tel}">📞 Contact</a>
+      </div>
+    </div>
+  </article>`;
+}
+
+/* =========================================================
+   LISTING MODAL
+   ========================================================= */
+function openListingModal(id) {
+  const l = listings.find(x => x.id === id);
+  if (!l) return;
+
+  const safeImg = safeImageUrl(l.image);
+  modalImg.src = safeImg || PLACEHOLDER_IMG;
+  modalImg.alt = l.title || 'Listing image';
+  modalBadge.textContent = l.type || 'Listing';
+  modalPrice.innerHTML = `${rupees(l.price)}<small>/mo</small>`;
+  modalTitle.textContent = l.title || '';
+  modalLoc.textContent = '📍 ' + (l.area ? l.area + ', ' : '') + (l.city || '');
+  modalDesc.textContent = l.description || 'No description provided.';
+  modalContact.href = 'tel:' + String(l.contact || '').replace(/[^\d+]/g, '');
+  modalContact.textContent = '📞 ' + (l.contact || 'Contact owner');
+
+  listingModal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeListingModal() {
+  listingModal.classList.remove('open');
+  document.body.style.overflow = '';
+}
+modalClose.addEventListener('click', closeListingModal);
+listingModal.addEventListener('click', e => { if (e.target === listingModal) closeListingModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeListingModal(); });
+
+listingsGrid.addEventListener('click', e => {
+  if (e.target.closest('a')) return;
+  const card = e.target.closest('[data-open-listing]');
+  if (card) openListingModal(card.dataset.openListing);
+});
+
+/* =========================================================
+   FILTERS
+   ========================================================= */
+let debounce;
+searchInput.addEventListener('input', e => {
+  clearTimeout(debounce);
+  const v = e.target.value;
+  debounce = setTimeout(() => { state.q = v; renderListings(); }, 180);
+});
+typeFilter.addEventListener('change', e => { state.type = e.target.value; renderListings(); });
+priceFilter.addEventListener('input', e => {
+  clearTimeout(debounce);
+  const v = e.target.value;
+  debounce = setTimeout(() => { state.maxPrice = v; renderListings(); }, 220);
+});
+
+function updateNearBtn() {
+  nearBtn.classList.toggle('active', state.near);
+  nearBtn.textContent = state.near ? '📍 Near me ✓' : '📍 Near me';
+  nearBtn.disabled = false;
+}
+
+function locateAndSort() {
+  if (!navigator.geolocation) return toast('Geolocation is not supported by your browser', 'err');
+
+  nearBtn.disabled = true;
+  nearBtn.textContent = '📍 Locating…';
+  heroNearBtn.disabled = true;
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      state.userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      state.near = true;
+      updateNearBtn();
+      heroNearBtn.disabled = false;
+      renderListings();
+      toast('Showing homes sorted by distance from you');
+      document.getElementById('listings').scrollIntoView({ behavior:'smooth', block:'start' });
+    },
+    () => {
+      updateNearBtn();
+      heroNearBtn.disabled = false;
+      toast('Location permission denied — you can still filter by locality', 'err');
+    },
+    { timeout: 10000, maximumAge: 60000 }
+  );
+}
+
+nearBtn.addEventListener('click', () => {
+  if (state.near) { state.near = false; updateNearBtn(); renderListings(); return; }
+  if (state.userLoc) { state.near = true; updateNearBtn(); renderListings(); return; }
+  locateAndSort();
+});
+heroNearBtn.addEventListener('click', () => {
+  if (state.userLoc) { state.near = true; updateNearBtn(); renderListings(); document.getElementById('listings').scrollIntoView({behavior:'smooth'}); }
+  else locateAndSort();
+});
+
+/* =========================================================
+   LOCALITIES
+   ========================================================= */
+const LOCALITIES = [
+  { name:'Malviya Nagar', match:'malviya' },
+  { name:'Vaishali Nagar', match:'vaishali' },
+  { name:'C-Scheme', match:'c-scheme' },
+  { name:'Mansarovar', match:'mansarovar' },
+  { name:'Jagatpura', match:'jagatpura' },
+  { name:'Tonk Road', match:'tonk' }
+];
+
+function renderLocalities() {
+  const grid = document.getElementById('localityGrid');
+  grid.innerHTML = LOCALITIES.map(loc => {
+    const count = listings.filter(l => (l.area || '').toLowerCase().includes(loc.match)).length;
+    return `<div class="locality" data-locality="${esc(loc.name)}" role="button" tabindex="0">
+      <div><b>${esc(loc.name)}</b><span>${count} home${count === 1 ? '' : 's'} listed</span></div>
+      <span class="arrow">→</span>
+    </div>`;
+  }).join('');
+}
+
+function applyLocality(name) {
+  state.q = name;
+  state.type = 'all';
+  state.maxPrice = '';
+  state.near = false;
+  searchInput.value = name;
+  typeFilter.value = 'all';
+  priceFilter.value = '';
+  updateNearBtn();
+  renderListings();
+  document.getElementById('listings').scrollIntoView({ behavior:'smooth', block:'start' });
+}
+document.getElementById('localityGrid').addEventListener('click', e => {
+  const el = e.target.closest('[data-locality]');
+  if (el) applyLocality(el.dataset.locality);
+});
+document.getElementById('localityGrid').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  const el = e.target.closest('[data-locality]');
+  if (el) { e.preventDefault(); applyLocality(el.dataset.locality); }
+});
+
+/* =========================================================
+   SCROLL REVEAL
+   ========================================================= */
+const revealObserver = 'IntersectionObserver' in window
+  ? new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); revealObserver.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' })
+  : null;
+
+function observeReveals() {
+  if (!revealObserver) return;
+  document.querySelectorAll('.reveal:not(.in)').forEach(el => revealObserver.observe(el));
+}
+
+/* =========================================================
+   BUTTON RIPPLE
+   ========================================================= */
+document.addEventListener('pointermove', e => {
+  const btn = e.target.closest('.btn');
+  if (!btn) return;
+  const r = btn.getBoundingClientRect();
+  btn.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+  btn.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+}, { passive: true });
+
+/* =========================================================
+   THEME
+   ========================================================= */
+const themeToggle = document.getElementById('themeToggle');
+function applyTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  save(K.theme, theme);
+  themeToggle.textContent = theme === 'dark' ? '☀️' : '🌙';
+  themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  if (typeof window.refreshTrailColor === 'function') window.refreshTrailColor();
+}
+const savedTheme = load(K.theme, null);
+const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+applyTheme(savedTheme || (systemPrefersDark ? 'dark' : 'light'));
+themeToggle.addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+/* =========================================================
+   BACK TO TOP + SCROLL PROGRESS
+   ========================================================= */
+const backToTop = document.getElementById('backToTop');
+const progress  = document.getElementById('scrollProgress');
+function onScroll() {
+  const y = window.scrollY || document.documentElement.scrollTop;
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  progress.style.width = (h > 0 ? Math.min((y / h) * 100, 100) : 0) + '%';
+  backToTop.classList.toggle('show', y > 500);
+}
+window.addEventListener('scroll', onScroll, { passive: true });
+backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+/* =========================================================
+   CURSOR TRAIL
+   ========================================================= */
+(function cursorTrail() {
+  const canvas = document.getElementById('trail');
+  if (!canvas) return;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fine = window.matchMedia('(pointer: fine)').matches;
+  if (reduced || !fine) { canvas.remove(); return; }
+
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, DPR = 1;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth; H = window.innerHeight;
+    canvas.width = W * DPR; canvas.height = H * DPR;
+    canvas.style.width = W + 'px'; canvas.style.height = H + 'px';
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  let trailRGB = '13,148,136';
+  window.refreshTrailColor = function () {
+    const hex = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().replace('#','');
+    if (hex.length === 6) trailRGB = [parseInt(hex.slice(0,2),16), parseInt(hex.slice(2,4),16), parseInt(hex.slice(4,6),16)].join(',');
+  };
+  refreshTrailColor();
+
+  const points = [];
+  const MAX = 28;
+  document.addEventListener('pointermove', e => {
+    points.push({ x:e.clientX, y:e.clientY, life:1 });
+    if (points.length > MAX) points.shift();
+  }, { passive: true });
+
+  function frame() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = points.length - 1; i >= 0; i--) {
+      const p = points[i];
+      p.life -= 0.032;
+      if (p.life <= 0) { points.splice(i, 1); continue; }
+      const k = i / Math.max(points.length - 1, 1);
+      const radius = 1.5 + k * 6;
+      const alpha = p.life * k * 0.75;
+      ctx.beginPath(); ctx.arc(p.x, p.y, radius * 2.4, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${trailRGB},${alpha*0.14})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, radius, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${trailRGB},${alpha})`; ctx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* =========================================================
+   INIT
+   ========================================================= */
+document.getElementById('year').textContent = new Date().getFullYear();
+renderLocalities();
+renderListings();
+updateNearBtn();
+observeReveals();
+onScroll();
+</script>
+</body>
+</html>
